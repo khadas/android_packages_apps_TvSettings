@@ -121,6 +121,9 @@ public class AddAccessoryActivity extends FragmentActivity
     private boolean mHwKeyDidSelect;
     private boolean mNoInputMode;
 
+    private boolean mShowRemoteOnly;
+    public static final String SHOW_REMOTE_ONLY_MODE = "show_remote_only";
+
     // Internal message handler
     private final MessageHandler mMsgHandler = new MessageHandler();
 
@@ -267,6 +270,10 @@ public class AddAccessoryActivity extends FragmentActivity
         });
 
         rearrangeViews();
+
+        mShowRemoteOnly = getIntent().getBooleanExtra(SHOW_REMOTE_ONLY_MODE, false);
+        Log.i(TAG, "mShowRemoteOnly:" + mShowRemoteOnly + ",mNoInputMode:" + mNoInputMode);
+
     }
 
     @Override
@@ -568,6 +575,9 @@ public class AddAccessoryActivity extends FragmentActivity
         mBluetoothPairer.start();
 
         mBluetoothPairer.disableAutoPairing();
+
+        if (mShowRemoteOnly)
+            mBluetoothPairer.supportLeDeviceOnly(true);
 
         mPairingSuccess = false;
         statusChanged();

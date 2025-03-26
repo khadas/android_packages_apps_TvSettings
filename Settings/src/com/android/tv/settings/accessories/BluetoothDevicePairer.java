@@ -296,6 +296,9 @@ public class BluetoothDevicePairer {
     private int mDefaultScanMode = SCAN_MODE_NOT_SET;
     private BluetoothConnector mBTConnector = null;
 
+    /*we add it only for adding bt remote device by now*/
+    private boolean mSupportLeDevOnly = false;
+
     /**
      * Should be instantiated on a thread with a Looper, perhaps the main thread!
      */
@@ -530,6 +533,10 @@ public class BluetoothDevicePairer {
     }
 
     private void onDeviceFound(BluetoothDevice device) {
+        if(mSupportLeDevOnly && device.getType() != BluetoothDevice.DEVICE_TYPE_LE) {
+            Log.i(TAG, "   Don't make this dev visible if we want to sort bt device only");
+            return;
+        }
         if (!mVisibleDevices.contains(device)) {
             mVisibleDevices.add(device);
             Log.d(TAG, "Added device to visible list. Name = " + device.getName() + " , class = " +
@@ -738,4 +745,9 @@ public class BluetoothDevicePairer {
         }
         return false;
     }
+    public void supportLeDeviceOnly(boolean enable) {
+        Log.d(TAG, "supportLeDeviceOnly:" + enable);
+        mSupportLeDevOnly = enable;
+    }
+	
 }
