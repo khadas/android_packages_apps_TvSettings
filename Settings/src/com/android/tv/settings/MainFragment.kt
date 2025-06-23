@@ -659,6 +659,7 @@ open class MainFragment : PreferenceControllerFragment(),
 
     override fun onStart() {
         super.onStart()
+        updateConnectivity()
         updateAccountPref()
         updateAccessoryPref()
         val btChangeFilter = IntentFilter()
