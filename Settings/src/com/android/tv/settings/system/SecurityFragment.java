@@ -20,6 +20,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.SystemProperties;
 import android.os.UserManager;
 
 import androidx.annotation.Keep;
@@ -119,7 +120,7 @@ public class SecurityFragment extends BaseSecurityFragment implements SliceShard
             mRestrictedProfileDeletePref.setVisible(false);
         } else if (mRestrictedProfile.getUser() != null) {
             // Not in restricted profile, but it exists
-            mUnknownSourcesPref.setVisible(true);
+            mUnknownSourcesPref.setVisible(!isUnknownSourcesBlocked());
 
             mRestrictedProfileGroup.setVisible(true);
             mRestrictedProfileEnterPref.setVisible(true);
@@ -133,7 +134,7 @@ public class SecurityFragment extends BaseSecurityFragment implements SliceShard
                     mRestrictedProfile.getUser().id, false, false);
         } else if (UserManager.supportsMultipleUsers()) {
             // Not in restricted profile, and it doesn't exist
-            mUnknownSourcesPref.setVisible(true);
+            mUnknownSourcesPref.setVisible(!isUnknownSourcesBlocked());
 
             mRestrictedProfileGroup.setVisible(true);
             mRestrictedProfileEnterPref.setVisible(false);
@@ -144,7 +145,7 @@ public class SecurityFragment extends BaseSecurityFragment implements SliceShard
             mRestrictedProfileDeletePref.setVisible(false);
         } else {
             // Not in restricted profile, and can't create one either
-            mUnknownSourcesPref.setVisible(true);
+            mUnknownSourcesPref.setVisible(!isUnknownSourcesBlocked());
 
             mRestrictedProfileGroup.setVisible(false);
             mRestrictedProfileEnterPref.setVisible(false);
@@ -165,6 +166,9 @@ public class SecurityFragment extends BaseSecurityFragment implements SliceShard
     }
 
     private boolean isUnknownSourcesBlocked() {
+        if (SystemProperties.getBoolean("ro.adb.install_disabled", false)) {
+            return true;
+        }
         final UserManager um = (UserManager) getContext().getSystemService(Context.USER_SERVICE);
         return um.hasUserRestriction(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
     }

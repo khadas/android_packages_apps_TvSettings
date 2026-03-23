@@ -18,6 +18,7 @@ package com.android.tv.settings.device.apps
 import android.app.Activity
 import android.app.tvsettings.TvSettingsEnums
 import android.content.Context
+import android.os.SystemProperties
 import android.content.Intent
 import android.os.Bundle
 import android.provider.DeviceConfig
@@ -114,16 +115,25 @@ class AppsFragment : PreferenceControllerFragment(), SliceShard.Callbacks {
     private fun showOverlaySecuritySlicePreference(
             overlaySecuritySlicePreference: Preference?,
             securityPreference: Preference?) {
-        overlaySecuritySlicePreference?.isVisible = true
-        securityPreference?.isVisible = false
+        if (SystemProperties.getBoolean("ro.adb.install_disabled", false)) {
+            overlaySecuritySlicePreference?.isVisible = false
+            securityPreference?.isVisible = false
+        } else {
+            overlaySecuritySlicePreference?.isVisible = true
+            securityPreference?.isVisible = false
+        }
     }
 
     private fun showSecurityPreference(
             securityPreference: Preference?,
             overlaySecuritySlicePreference: Preference?) {
-        securityPreference?.isVisible = true
-        overlaySecuritySlicePreference?.isVisible = false
-
+        if (SystemProperties.getBoolean("ro.adb.install_disabled", false)) {
+            securityPreference?.isVisible = false
+            overlaySecuritySlicePreference?.isVisible = false
+        } else {
+            securityPreference?.isVisible = true
+            overlaySecuritySlicePreference?.isVisible = false
+        }
     }
 
     private suspend fun isUpdateSlicePreferenceEnabled(
