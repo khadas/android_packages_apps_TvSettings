@@ -618,7 +618,8 @@ public class NetworkFragment extends SettingsPreferenceFragment implements
                 pref = new TvAccessPointPreference(accessPoint, themedContext, mUserBadgeCache,
                         false);
                 restrictedPref = new RestrictedPreferenceAdapter(themedContext, pref,
-                        UserManager.DISALLOW_CONFIG_WIFI);
+                        List.of(UserManager.DISALLOW_CONFIG_WIFI,
+                                UserManager.DISALLOW_ADD_WIFI_CONFIG));
             } else {
                 toRemove.remove(restrictedPref.getPreference());
                 pref = restrictedPref.getOriginalPreference();
@@ -647,10 +648,10 @@ public class NetworkFragment extends SettingsPreferenceFragment implements
                             return false;
                         });
             }
-            pref.setVisible(!restrictedPref.isRestricted() || accessPoint.isSaved());
             pref.setOrder(index++);
             pref.setSummary(WifiUtils.getConnectionStatus(accessPoint.getWifiEntry()));
             restrictedPref.updatePreference();
+            pref.setVisible(!restrictedPref.isRestricted() || accessPoint.isSaved());
 
             Preference restrictedChild = restrictedPref.getPreference();
             if (restrictedChild.getParent() != null &&

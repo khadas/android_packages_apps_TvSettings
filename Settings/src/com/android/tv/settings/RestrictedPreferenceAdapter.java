@@ -194,7 +194,7 @@ public class RestrictedPreferenceAdapter<T extends Preference> {
      * Call this after making direct changes to the original preference.
      */
     public void updatePreference() {
-        if (mRestricted) {
+        if (isRestricted()) {
             mOriginalPreference.setEnabled(false);
         }
         updateRestrictedPreference();
