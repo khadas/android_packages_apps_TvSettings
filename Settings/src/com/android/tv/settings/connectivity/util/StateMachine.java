@@ -93,6 +93,7 @@ public class StateMachine extends ViewModel {
     public static final int RESULT_CAPTIVE_PORTAL = 26;
     public static final int RESTART = 27;
     public static final int FINISH_SECURITY_FLOW = 28;
+    public static final int IDENTITY = 29;
 
     @IntDef({
             ADD_START,
@@ -121,7 +122,8 @@ public class StateMachine extends ViewModel {
             ENTER_ADVANCED_FLOW,
             EXIT_ADVANCED_FLOW,
             RESULT_CAPTIVE_PORTAL,
-            FINISH_SECURITY_FLOW})
+            FINISH_SECURITY_FLOW,
+            IDENTITY})
     @Retention(RetentionPolicy.SOURCE)
     public @interface Event {
     }
@@ -191,6 +193,7 @@ public class StateMachine extends ViewModel {
             throw new IllegalArgumentException("Start state not set");
         }
         State currentState = getCurrentState();
+        Log.d(TAG, "stateMachine currentState " + currentState);
         if (movingForward) {
             currentState.processForward();
         } else {
@@ -233,6 +236,7 @@ public class StateMachine extends ViewModel {
     }
 
     private void updateState(@Event int event) {
+        Log.d(TAG, "stateMachine event " + event);
         // Handle early exits first.
         if (event == EARLY_EXIT) {
             finish(Activity.RESULT_OK);

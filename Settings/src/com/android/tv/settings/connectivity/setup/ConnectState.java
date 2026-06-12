@@ -95,7 +95,7 @@ public class ConnectState implements State {
         @VisibleForTesting
         static final int CONNECTION_TIMEOUT = 60000;
         private static final String TAG = "ConnectToWifiFragment";
-        private static final boolean DEBUG = false;
+        private static final boolean DEBUG = true;
         @VisibleForTesting
         StateMachine mStateMachine;
         @VisibleForTesting
@@ -341,6 +341,7 @@ public class ConnectState implements State {
         }
 
         private void notifyListener(int result) {
+            Log.d(TAG + "settingsdebug", "notifyListener, result: " + result);
             if (mStateMachine.getCurrentState() instanceof ConnectState) {
                 mStateMachine.getListener().onComplete(this, result);
             }

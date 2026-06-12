@@ -19,9 +19,13 @@ package com.android.tv.settings.connectivity.setup;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProviders;
+import android.net.wifi.WifiConfiguration;
+import android.text.TextUtils;
+import com.android.tv.settings.library.network.AccessPoint;
 
 import com.android.tv.settings.connectivity.util.State;
 import com.android.tv.settings.connectivity.util.StateMachine;
+import com.android.tv.settings.connectivity.util.WifiSecurityUtil;
 
 /**
  * State responsible for starting the network configuration.
@@ -41,10 +45,31 @@ public class AddStartState implements State {
     @Override
     public void processForward() {
         mFragment = null;
+        /*
         mStateMachine.getListener().onComplete(
-                this, mUserChoiceInfo.getWifiEntry().shouldEditBeforeConnect()
+                mUserChoiceInfo.getWifiEntry().shouldEditBeforeConnect()
                         || mUserChoiceInfo.getWifiEntry().needsWifiConfiguration()
-                ? StateMachine.PASSWORD : StateMachine.CONNECT);
+                        ? StateMachine.PASSWORD : StateMachine.CONNECT);
+        */
+        int wifiSecurity = mUserChoiceInfo.getWifiSecurity();
+        WifiConfiguration configuration = mUserChoiceInfo.getWifiConfiguration();
+        if ((wifiSecurity == AccessPoint.SECURITY_WEP
+                && TextUtils.isEmpty(configuration.wepKeys[0]))
+                || (!WifiSecurityUtil.isOpen(wifiSecurity)
+                && wifiSecurity != AccessPoint.SECURITY_WEP
+                && TextUtils.isEmpty(configuration.preSharedKey))) {
+            if (AccessPoint.SECURITY_EAP == wifiSecurity) {
+                if (TextUtils.isEmpty(configuration.enterpriseConfig.getPassword())) {
+                    mStateMachine.getListener().onComplete(this, StateMachine.IDENTITY);
+                } else {
+                    mStateMachine.getListener().onComplete(this, StateMachine.CONNECT);
+                }
+            } else {
+                mStateMachine.getListener().onComplete(this, StateMachine.PASSWORD);
+            }
+        } else {
+            mStateMachine.getListener().onComplete(this, StateMachine.CONNECT);
+        }
     }
 
     @Override

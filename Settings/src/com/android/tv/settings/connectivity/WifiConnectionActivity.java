@@ -40,6 +40,7 @@ import com.android.tv.settings.connectivity.setup.KnownNetworkState;
 import com.android.tv.settings.connectivity.setup.OptionsOrConnectState;
 import com.android.tv.settings.connectivity.setup.SuccessState;
 import com.android.tv.settings.connectivity.setup.UserChoiceInfo;
+import com.android.tv.settings.connectivity.setup.EnterIdentityState;
 import com.android.tv.settings.connectivity.util.State;
 import com.android.tv.settings.connectivity.util.StateMachine;
 import com.android.tv.settings.core.instrumentation.InstrumentedActivity;
@@ -72,6 +73,7 @@ public class WifiConnectionActivity extends InstrumentedActivity implements
     private State mOptionsOrConnectState;
     private State mAddStartState;
     private State mFinishState;
+    private State mEnterIdentityState;
 
     private final StateMachine.Callback mStateMachineCallback = new StateMachine.Callback() {
         @Override
@@ -107,6 +109,7 @@ public class WifiConnectionActivity extends InstrumentedActivity implements
         mOptionsOrConnectState = new OptionsOrConnectState(this);
         mAddStartState = new AddStartState(this);
         mFinishState = new FinishState(this);
+        mEnterIdentityState = new EnterIdentityState(this);
 
         /* KnownNetwork */
         mStateMachine.addState(
@@ -128,6 +131,17 @@ public class WifiConnectionActivity extends InstrumentedActivity implements
                 StateMachine.CONNECT,
                 mConnectState);
 
+        mStateMachine.addState(
+                mAddStartState,
+                StateMachine.IDENTITY,
+                mEnterIdentityState);
+
+        /* Enter Identity */
+        mStateMachine.addState(
+                mEnterIdentityState,
+                StateMachine.CONTINUE,
+                mEnterPasswordState);
+
         /* Enter Password */
         mStateMachine.addState(
                 mEnterPasswordState,
@@ -143,6 +157,11 @@ public class WifiConnectionActivity extends InstrumentedActivity implements
                 mOptionsOrConnectState,
                 StateMachine.RESTART,
                 mEnterPasswordState);
+
+        mStateMachine.addState(
+                mOptionsOrConnectState,
+                StateMachine.IDENTITY,
+                mEnterIdentityState);
 
         /* Connect */
         mStateMachine.addState(
