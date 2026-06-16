@@ -83,7 +83,7 @@ class DisplaySoundFragment : SettingsPreferenceFragment(), DisplayManager.Displa
         val sliceUri = getString(R.string.display_sounds_fragment_slice_uri)
         if (!SliceUtils.isSliceProviderValid(requireContext(), sliceUri)) {
             setPreferencesFromResource(preferenceScreenResId, null)
-            maybeConfigurePreferences()
+            //maybeConfigurePreferences()
             return
         }
 
@@ -95,8 +95,12 @@ class DisplaySoundFragment : SettingsPreferenceFragment(), DisplayManager.Displa
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?): View {
-        maybeConfigurePreferences()
+        //maybeConfigurePreferences()
         return checkNotNull(super.onCreateView(inflater, container, savedInstanceState))
+    }
+	 override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+       super.onViewCreated(view, savedInstanceState)
+       maybeConfigurePreferences()
     }
 
     override fun onSlice(slice: Slice?) {
